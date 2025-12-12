@@ -4,7 +4,7 @@
         id: 'burn_1',
         type: 'human',
         name: 'Burn — Superficial (1st degree)',
-        img: '/asset/DR (1).jpg',
+        img: 'asset/DR (1).jpg',
         summary: 'Superficial burn affecting the outer skin layer.',
         symptoms: ['Redness', 'Pain', 'Mild swelling'],
         steps: [
@@ -21,7 +21,7 @@
   id: 'arthritis_pain',
   type: 'human',
   name: 'Arthritis Pain',
-  img: '/assets/arthritis_pain.jpg',
+  img: 'asset/arthritis_pain.jpg',
   summary: 'Joint inflammation causing pain, stiffness, and reduced mobility.',
   symptoms: [
     'Joint pain and swelling',
@@ -43,7 +43,7 @@
   id: 'neck_pain',
   type: 'human',
   name: 'Neck Pain',
-  img: '/asset/Arithics Pain.jpg',
+  img: 'asset/Arithics Pain.jpg',
   summary: 'Discomfort in the neck area often caused by muscle strain or poor posture.',
   symptoms: [
     'Stiffness or difficulty moving neck',
@@ -64,7 +64,7 @@
   id: 'lower_back_pain',
   type: 'human',
   name: 'Lower Back Pain',
-  img: '/asset/Lower Back Pain.jpg',
+  img: 'asset/Lower Back Pain.jpg',
   summary: 'Pain in the lower spine area usually caused by strain or poor posture.',
   symptoms: [
     'Sharp or dull pain in lower back',
@@ -85,7 +85,7 @@
   id: 'nerve_electric_pain',
   type: 'human',
   name: 'Electric Sensation Pain',
-  img: '/assets/electric_sensation.jpg',
+  img: 'asset/electric_sensation.jpg',
   summary: 'A nerve-related sharp or electric-like pain often caused by nerve irritation.',
   symptoms: [
     'Sharp electric shock feeling',
@@ -105,7 +105,7 @@
   id: 'general_infections',
   type: 'human',
   name: 'General Infections',
-  img: '/asset/Infection.jpg',
+  img: 'asset/Infection.jpg',
   summary: 'Infections occur when harmful microorganisms grow inside the body.',
   symptoms: [
     'Fever or body heat',
@@ -126,7 +126,7 @@
   id: 'breast_cancer',
   type: 'human',
   name: 'Breast Cancer',
-  img: '/asset/Breast Cancer.jpg',
+  img: 'asset/Breast Cancer.jpg',
   summary: 'A disease where abnormal breast cells grow uncontrollably.',
   symptoms: [
     'Lump or thickened area around the breast',
@@ -147,7 +147,7 @@
   id: 'lung_cancer',
   type: 'human',
   name: 'Lung Cancer',
-  img: '/assets/lung_cancer.jpg',
+  img: 'assets/lung_cancer.jpg',
   summary: 'A condition where abnormal cells grow in lung tissues.',
   symptoms: [
     'Persistent cough',
@@ -169,7 +169,7 @@
   id: 'fmd_cattle',
   type: 'veterinary',
   name: 'Foot and Mouth Disease (FMD)',
-  img: '/asset/fmd.JPG',
+  img: 'asset/fmd.JPG',
   summary: 'A highly contagious viral disease affecting cloven-hoofed animals.',
   symptoms: [
     'Blisters on mouth, feet, and teats',
@@ -190,7 +190,7 @@
   id: 'pasteurellosis',
   type: 'veterinary',
   name: 'Bovine Pasteurellosis (Shipping Fever)',
-  img: '/asset/shipping fever.jpeg',
+  img: 'asset/shipping fever.jpeg',
   summary: 'A bacterial infection affecting cattle, often triggered by stress.',
   symptoms: [
     'Coughing and difficulty breathing',
@@ -211,7 +211,7 @@
   id: 'pot_belly',
   type: 'veterinary',
   name: 'Pot Belly (Fluid Build-Up)',
-  img: '/asset/po.JPG',
+  img: 'asset/po.JPG',
   summary: 'Abdominal swelling caused by fluid accumulation.',
   symptoms: [
     'Distended swollen abdomen',
@@ -233,7 +233,7 @@
   id: 'neurogenic_dry_eye',
   type: 'human',
   name: 'Neurogenic Dry Eye',
-  img: '/asset/Neurogenic.jpeg',
+  img: 'asset/Neurogenic.jpeg',
   summary: 'A condition caused by nerve damage leading to reduced tear production.',
   symptoms: [
     'Dry or gritty eyes',
@@ -253,7 +253,7 @@
   id: 'ringworm',
   type: 'human',
   name: 'Dermatophytosis (Ringworm)',
-  img: '/asset/Dermatophytosis.jpeg',
+  img: 'asset/Dermatophytosis.jpeg',
   summary: 'A fungal infection affecting skin, hair, and nails.',
   symptoms: [
     'Circular itchy red lesions',
@@ -274,7 +274,7 @@
   id: 'uterine_prolapse',
   type: 'veterinary',
   name: 'Uterine Prolapse (Livestock)',
-  img: '/asset/Uterine prolapse.jpeg',
+  img: 'asset/Uterine prolapse.jpeg',
   summary: 'The uterus protrudes after giving birth; a medical emergency.',
   symptoms: [
     'Visible uterus outside the body',
@@ -296,7 +296,7 @@
   id: 'mange_animals',
   type: 'veterinary',
   name: 'Mange (Skin Mite Infestation)',
-  img: '/asset/mange.jpeg',
+  img: 'asset/mange.jpeg',
   summary: 'A skin disease caused by mites such as Sarcoptes, Demodex, or Psoroptes.',
   symptoms: [
     'Intense itching and scratching',
@@ -317,7 +317,7 @@
   id: 'mycoplasma_turkey',
   type: 'veterinary',
   name: 'Mycoplasma Infection (Turkeys)',
-  img: '/asset/Mycoplasma gallisepicum.jpeg',
+  img: 'asset/Mycoplasma gallisepicum.jpeg',
   summary: 'Respiratory disease caused by Mycoplasma gallisepticum or Mycoplasma meleagridis.',
   symptoms: [
     'Coughing, sneezing, nasal discharge',
@@ -338,7 +338,7 @@
   id: 'infectious_coryza',
   type: 'veterinary',
   name: 'Infectious Coryza (Chickens)',
-  img: '/asset/Infectious Coryza.jpeg',
+  img: 'asset/Infectious Coryza.jpeg',
   summary: 'A bacterial respiratory infection caused by Avibacterium paragallinarum.',
   symptoms: [
     'Swollen face, eyes, and wattles',
