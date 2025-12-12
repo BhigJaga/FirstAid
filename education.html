@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Education Hub — Health & Vet</title>
+  <meta name="description" content="Doctors and vets post videos and articles to educate patients. Prevention is better than cure." />
+  <style>
+    :root{ --blue:#0b6efd; --muted:#556; --card:#fff; --bg:#f7fbff; --radius:12px; }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family:Inter,system-ui,Arial; background:var(--bg); color:#0b1720; }
+    header{ background:var(--blue); color:white; padding:14px 16px; display:flex; justify-content:space-between; align-items:center }
+    .brand{ font-weight:700 }
+    main{ max-width:1100px; margin:18px auto; padding:12px }
+    .grid{ display:grid; gap:12px }
+    @media(min-width:800px){ .grid{ grid-template-columns: 1fr 360px } }
+
+    /* Upload / Composer card */
+    .card{ background:var(--card); padding:12px; border-radius:var(--radius); box-shadow:0 10px 30px rgba(11,110,253,0.06) }
+    h2{ margin:0 0 8px }
+    label{ display:block; font-weight:600; margin-top:10px }
+    input[type=text], textarea, select{ width:100%; padding:10px; border-radius:8px; border:1px solid #e6eefc; margin-top:6px }
+    textarea{ min-height:120px; resize:vertical }
+
+    .row{ display:flex; gap:8px; flex-wrap:wrap }
+    .btn{ background:var(--blue); color:white; padding:10px 12px; border-radius:10px; border:none; cursor:pointer }
+    .btn.ghost{ background:transparent; border:1px solid #dfe7f3; color:var(--muted) }
+
+    /* posts list */
+    .posts{ display:grid; gap:12px; margin-top:12px }
+    .post{ display:flex; gap:12px; align-items:flex-start }
+    .post .thumb{ width:140px; height:90px; background:#eee; border-radius:8px; object-fit:cover }
+    .post .meta{ flex:1 }
+    .post h3{ margin:0; font-size:1rem }
+    .meta p{ margin:6px 0; color:var(--muted) }
+
+    .small{ font-size:0.9rem; color:var(--muted) }
+
+    /* right column previews */
+    .preview { position:sticky; top:16px }
+    .video-preview{ width:100%; height:200px; background:#000; border-radius:8px; overflow:hidden }
+    video{ width:100%; height:100%; object-fit:cover }
+
+    /* simple uploader styles */
+    .uploader{ border:2px dashed #dbeeff; padding:12px; border-radius:8px; text-align:center }
+    .uploader input{ display:none }
+    .hint{ font-size:0.9rem; color:var(--muted) }
+
+    footer{ text-align:center; padding:20px; color:var(--muted) }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Health & Vet — Education Hub</div>
+    <div>
+      <button class="btn" id="loginBtn">Doctor / Vet Login</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" style="margin-top:16px;">
+      <h2>Health & Veterinary Education</h2>
+      <p class="small">Educational videos and articles posted by verified doctors and veterinarians.</p>
+
+      <div id="posts" class="posts" aria-live="polite" style="margin-top:16px;">
+        <!-- Posts injected here from backend -->
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 Health & Vet Hub — Education content by verified professionals</footer>
+
+  <script>
+    // Simple front-end-only education page demo
+    const postsEl = document.getElementById('posts');
+    const pickFile = document.getElementById('pickFile');
+    const fileInput = document.getElementById('fileInput');
+    const fileName = document.getElementById('fileName');
+    const liveVideoPreview = document.getElementById('liveVideoPreview');
+    const liveTextPreview = document.getElementById('liveTextPreview');
+
+    const titleEl = document.getElementById('title');
+    const summaryEl = document.getElementById('summary');
+    const ytEl = document.getElementById('yt');
+    const contentEl = document.getElementById('content');
+    const publishBtn = document.getElementById('publishBtn');
+    const previewBtn = document.getElementById('previewBtn');
+
+    // Load posts from backend API instead of local seed
+    async function loadPosts(){
+      try{
+        const res = await fetch('/api/education/posts');
+        const data = await res.json();
+        window.POSTS = data.posts || [];
+        renderPosts();
+      }catch(e){
+        console.error('Failed to load posts', e);
+      }
+    }
+    loadPosts();
+
+    function renderPosts()(){
+      postsEl.innerHTML = '';
+      POSTS.slice().reverse().forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'post card';
+        el.innerHTML = `
+          <img class="thumb" src="${p.img}" alt="${p.title}" />
+          <div class="meta">
+            <h3>${escapeHtml(p.title)}</h3>
+            <p class="small"><strong>${p.role}</strong> — ${escapeHtml(p.summary)}</p>
+            <p class="small"><a href="#" data-id="${p.id}" class="watchLink">Open</a></p>
+          </div>
+        `;
+        postsEl.appendChild(el);
+      });
+    }
+
+    renderPosts();
+
+    // file pick handler
+    pickFile.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', (e)=>{
+      const f = e.target.files[0];
+      if(!f) return;
+      fileName.textContent = f.name + ' (' + Math.round(f.size/1024/1024) + ' MB)';
+      // show local preview
+      const url = URL.createObjectURL(f);
+      liveVideoPreview.innerHTML = `<video controls src="${url}"></video>`;
+    });
+
+    // preview
+    previewBtn.addEventListener('click', ()=>{
+      liveTextPreview.innerHTML = `<strong>${escapeHtml(titleEl.value || 'Untitled')}</strong><br>${escapeHtml(summaryEl.value || 'No summary')}`;
+      const yt = ytEl.value.trim();
+      if(yt){
+        // try to convert youtube url to embed if possible
+        const id = extractYouTubeId(yt);
+        if(id){
+          liveVideoPreview.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${id}" frameborder="0" allowfullscreen></iframe>`;
+        } else {
+          alert('Could not parse YouTube URL. Provide a full watch?v= ID or use upload.');
+        }
+      }
+    });
+
+    // publish (front-end only) — in production send to backend api
+    publishBtn.addEventListener('click', ()=>{
+      const newPost = {
+        id: 'p' + (POSTS.length+1),
+        role: document.getElementById('role').value,
+        title: titleEl.value || 'Untitled',
+        summary: summaryEl.value || '',
+        img: 'https://images.unsplash.com/photo-1526256262350-7da7584cf5eb?q=80&w=800',
+        videoUrl: ytEl.value ? ('https://www.youtube.com/embed/' + extractYouTubeId(ytEl.value)) : null,
+      };
+      POSTS.push(newPost);
+      renderPosts();
+      alert('Post published locally (demo). In production the post will be saved to the server and moderated.');
+      // reset fields
+      titleEl.value = ''; summaryEl.value = ''; ytEl.value=''; contentEl.value=''; fileInput.value=''; fileName.textContent=''; liveVideoPreview.innerHTML='<div style="color:#fff; padding:12px">No video selected</div>'; liveTextPreview.innerHTML='Title and summary will appear here.';
+    });
+
+    // simple watch link handler
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('.watchLink')){
+        e.preventDefault();
+        const id = e.target.dataset.id;
+        const post = POSTS.find(p=>p.id===id);
+        if(post){
+          // open simple modal with embed
+          const html = `\n            <div style="padding:12px">\n              <h3>${escapeHtml(post.title)}</h3>\n              <p class=\"small\">${escapeHtml(post.summary)}</p>\n              ${ post.videoUrl ? `<iframe width=\"100%\" height=\"360\" src=\"${post.videoUrl}\" frameborder=\"0\" allowfullscreen></iframe>` : `<img src=\"${post.img}\" style=\"width:100%; border-radius:8px\"/>` }\n            </div>`;
+          const w = window.open('', '_blank', 'noopener');
+          w.document.write(html);
+        }
+      }
+    });
+
+    // tiny helpers
+    function extractYouTubeId(url){
+      if(!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+    function escapeHtml(str){ if(!str) return ''; return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    // login button placeholder
+    document.getElementById('loginBtn').addEventListener('click', ()=> alert('Doctor/Vet login flow — implement authentication and verification on the backend')); 
+
+    /* Integration notes (what to build server-side):
+      - POST /api/education/posts: accepts { title, summary, role, content, youtubeUrl } and optionally a video upload (multipart/form-data) storing video to cloud (S3/Cloudinary) and returning post record
+      - GET /api/education/posts: returns paginated posts for feed
+      - Authentication: only verified doctors/vets can create posts (JWT + role)
+      - Moderation: server-side moderation or manual approval before posts go live
+    */
+  </script>
+</body>
+</html>

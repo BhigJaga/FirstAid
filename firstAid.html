@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>First Aid Library — Health & Vet Hub</title>
+  <meta name="description" content="Search first aid for humans and animals — symptoms, quick first-aid steps, and contact medical team." />
+  <style>
+    /* -------------------------
+       Base / Utility
+       ------------------------- */
+    :root{
+      --blue:#0b6efd;
+      --muted:#6b7280;
+      --card:#fff;
+      --bg:#f6fbff;
+      --glass: rgba(255,255,255,0.7);
+      --danger:#b33;
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #f6fbff 0%, #ffffff 100%);
+      color:#0b1720;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding-bottom:60px;
+    }
+
+    /* -------------------------
+       Header
+       ------------------------- */
+    header{
+      position:sticky;
+      top:0;
+      z-index:120;
+      background:var(--blue);
+      color:#fff;
+      padding:14px 16px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow: 0 2px 8px rgba(11,110,253,0.12);
+    }
+    .brand{font-weight:700; font-size:1.05rem; letter-spacing:0.2px}
+    .header-actions{display:flex; gap:8px; align-items:center}
+    .btn {
+      background:var(--blue);
+      color:#fff;
+      border:none;
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn.ghost{ background:transparent; border:1px solid rgba(255,255,255,0.15); color:#fff; padding:8px 10px; font-weight:600 }
+
+    /* -------------------------
+       Main layout
+       ------------------------- */
+    main{ max-width:1100px; margin:18px auto; padding:0 14px; }
+    .hero {
+      background: linear-gradient(90deg, rgba(11,110,253,0.06), rgba(0,163,255,0.02));
+      padding:18px;
+      border-radius:14px;
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .hero-left{min-width:220px; flex:1}
+    .hero h1{font-size:1.2rem; margin:0 0 6px;}
+    .hero p{margin:0; color:var(--muted); font-size:0.95rem}
+
+    /* Search row */
+    .search-row{ margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+    .search-row input[type="search"]{
+      flex:1;
+      min-width:160px;
+      padding:12px 12px;
+      border-radius:10px;
+      border:1px solid #dfe7f3;
+      font-size:0.95rem;
+      outline:none;
+    }
+    .search-row select{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #dfe7f3;
+      background:white;
+    }
+
+    /* Grid of disease cards */
+    .grid {
+      margin-top:18px;
+      display:grid;
+      gap:12px;
+      grid-template-columns: 1fr;
+    }
+    @media(min-width: 600px){ .grid{ grid-template-columns: repeat(2,1fr);} }
+    @media(min-width: 980px){ .grid{ grid-template-columns: repeat(3,1fr);} }
+
+    .card {
+      background:var(--card);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow: 0 8px 24px rgba(11,110,253,0.05);
+      display:flex;
+      flex-direction:column;
+      cursor:pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+      min-height:120px;
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow:0 16px 34px rgba(11,110,253,0.08) }
+    .card .thumb{ width:100%; height:160px; object-fit:cover; display:block }
+    .card .body{ padding:12px; display:flex; gap:10px; flex-direction:column }
+    .card .title{ font-weight:700; font-size:1rem; margin-bottom:6px }
+    .card .meta{ color:var(--muted); font-size:0.9rem }
+
+    /* modal */
+    .modal-wrap{
+      display:none;
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.45);
+      z-index:300;
+      justify-content:center;
+      align-items:center;
+      padding:18px;
+    }
+    .modal{
+      width:100%;
+      max-width:760px;
+      background: #fff;
+      border-radius:14px;
+      overflow:auto;
+      max-height:92vh;
+      padding:16px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.15);
+    }
+    .modal .top{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap }
+    .modal img{ width:100%; max-width:300px; height:200px; object-fit:cover; border-radius:10px }
+    .modal .detail{ flex:1; min-width:220px }
+    .modal h2{ margin:6px 0 8px; font-size:1.1rem }
+    .muted{ color:var(--muted) }
+    .list{ margin:8px 0 0 18px }
+    .note{ color:var(--danger); margin-top:8px; font-weight:600 }
+
+    .actions{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap }
+    .action-secondary{ background:transparent; border:1px solid #dfe7f3; padding:10px 12px; border-radius:10px; cursor:pointer }
+
+    /* diseases we cover */
+    .tags{ margin-top:18px; display:flex; gap:8px; flex-wrap:wrap }
+    .tag{ background:#fff; padding:8px 10px; border-radius:999px; box-shadow: 0 6px 18px rgba(11,110,253,0.03); font-weight:600; font-size:0.9rem }
+
+    /* floating chat/contact */
+    .floating {
+      position:fixed;
+      right:16px;
+      bottom:16px;
+      background:var(--blue);
+      width:56px;
+      height:56px;
+      border-radius:50%;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.25rem;
+      z-index:400;
+      box-shadow:0 14px 30px rgba(11,110,253,0.18);
+    }
+
+    /* tiny helpers */
+    .small{ font-size:0.9rem; color:var(--muted)}
+    .legal{ margin-top:10px; font-size:0.82rem; color:var(--muted) }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" id="websiteName">Jaga First Aid</div>
+    <div class="header-actions">
+      <a class="btn ghost" href="home.html">Home</a>
+      <a class="btn" href="login.html">Login</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-left">
+        <h1 id="hero-title">First Aid Library — Human & Veterinary</h1>
+        <div class="search-row" style="margin-top:12px">
+          <input id="q" type="search" placeholder="Search for condition — e.g. burn, snake bite, dog vomiting..." aria-label="Search first aid" />
+          <select id="typeFilter" aria-label="Filter">
+            <option value="all">All Types</option>
+            <option value="human">Human</option>
+            <option value="veterinary">Veterinary</option>
+          </select>
+          <button id="searchBtn" class="btn">Search</button>
+        </div>
+      </div>
+
+      <div style="min-width:160px; text-align:right">
+        <a class="btn" id="askChat" href="login.html">Ask in Chat</a>
+        <p class="small" style="margin-top:8px">Emergency? Call local emergency services first.</p>
+      </div>
+    </section>
+
+    <!-- Grid -->
+    <section id="results" class="grid" aria-live="polite" style="margin-top:18px"></section>
+
+    <!-- diseases we cover -->
+    <section class="tags" aria-hidden="false" style="margin-top:18px">
+      <div class="tag">Burns</div>
+      <div class="tag">Choking</div>
+      <div class="tag">Fractures</div>
+      <div class="tag">Bleeding</div>
+      <div class="tag">Snake bite</div>
+      <div class="tag">Cow bloat</div>
+      <div class="tag">Dog vomiting</div>
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div id="modalWrap" class="modal-wrap" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div class="top">
+        <img id="modalImg" src="" alt="" />
+        <div class="detail">
+          <h2 id="modalTitle"></h2>
+          <div class="muted" id="modalType"></div>
+
+          <h4 style="margin-top:10px">Symptoms</h4>
+          <ul id="modalSymptoms" class="list"></ul>
+
+          <h4 style="margin-top:8px">Quick First Aid</h4>
+          <ol id="modalSteps" class="list"></ol>
+
+          <div id="modalOTC" style="margin-top:8px"></div>
+
+          <div class="note" id="modalNote"></div>
+
+          <div class="actions">
+            <button class="btn" id="contactTeam">Contact Medical Team</button>
+            <button class="action-secondary" id="reportIssue">I tried this — didn't work</button>
+            <button class="action-secondary" id="closeModal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating contact -->
+  <a class="floating" id="floatingContact" title="Contact medical team">💬</a>
+
+  <script src="firsAid.js">  </script>
+  <script src="main.js"></script>
+</body>
+</html>

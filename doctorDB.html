@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Doctor / Vet Dashboard — Health & Vet Hub</title>
+  <meta name="description" content="Dashboard for verified doctors and veterinarians to post videos, images, text and chat with patients." />
+  <style>
+    :root{ --blue:#0b6efd; --muted:#556; --bg:#f7fbff; --card:#fff; --radius:12px }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family:Inter,system-ui,Arial; background:var(--bg); color:#0b1720 }
+    header{ background:var(--blue); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center }
+    .brand{font-weight:700}
+    main{ max-width:1200px; margin:18px auto; padding:12px }
+    .grid{ display:grid; gap:12px }
+    @media(min-width:980px){ .grid{ grid-template-columns: 1fr 420px } }
+
+    .card{ background:var(--card); padding:12px; border-radius:var(--radius); box-shadow:0 10px 30px rgba(11,110,253,0.06) }
+    label{ display:block; margin-top:10px; font-weight:600 }
+    input[type=text], textarea, select{ width:100%; padding:10px; border-radius:8px; border:1px solid #e6eefc; margin-top:6px }
+    textarea{ min-height:100px; resize:vertical }
+    .row{ display:flex; gap:8px; flex-wrap:wrap }
+    .btn{ background:var(--blue); color:#fff; padding:10px 12px; border-radius:10px; border:none; cursor:pointer }
+    .btn.ghost{ background:transparent; border:1px solid #dfe7f3; color:var(--muted) }
+
+    .uploader{ border:2px dashed #dbeeff; padding:12px; border-radius:8px; text-align:center }
+    .small{ font-size:0.9rem; color:var(--muted) }
+
+    /* posts list */
+    .posts{ display:flex; flex-direction:column; gap:10px; margin-top:12px }
+    .post{ display:flex; gap:10px; align-items:flex-start }
+    .post .thumb{ width:120px; height:80px; object-fit:cover; border-radius:8px }
+    .post .meta{ flex:1 }
+
+    /* chat */
+    .chat-list{ max-height:320px; overflow:auto; display:flex; flex-direction:column; gap:8px }
+    .conv{ background:#f3f7ff; padding:8px; border-radius:8px; cursor:pointer }
+    .chat-window{ display:flex; flex-direction:column; height:420px }
+    .messages{ flex:1; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px }
+    .msg{ max-width:75%; padding:8px 10px; border-radius:12px } 
+    .msg.me{ align-self:flex-end; background:var(--blue); color:#fff }
+    .msg.them{ align-self:flex-start; background:#eee }
+    .chat-input{ display:flex; gap:8px; padding:8px; border-top:1px solid #eee }
+    .chat-input input{ flex:1; padding:10px; border-radius:8px; border:1px solid #e6eefc }
+
+    footer{ text-align:center; padding:20px; color:var(--muted) }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Health & Vet Hub — Dashboard</div>
+    <div>
+      <button class="btn" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- Left: Composer & Posts -->
+      <div>
+        <div class="card" aria-label="Create post">
+          <h2>Create Post (Doctor / Vet)</h2>
+          <p class="small">Create video posts (YouTube or MP4), image posts or plain text posts. Only verified accounts allowed to publish.</p>
+
+          <label for="role">Role</label>
+          <select id="role"><option value="doctor">Doctor</option><option value="vet">Veterinarian</option></select>
+
+          <label for="title">Title</label>
+          <input id="title" type="text" placeholder="Post title" />
+
+          <label for="summary">Short summary</label>
+          <input id="summary" type="text" placeholder="Short summary (appears in feed)" />
+
+          <label for="yt">YouTube URL (optional)</label>
+          <input id="yt" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+
+          <label>Upload Video (MP4) or Image (JPG/PNG)</label>
+          <div class="uploader" id="uploader">
+            <p class="small">Drag & drop or click to choose files</p>
+            <input id="fileInput" type="file" accept="video/*,image/*" />
+            <div id="fileInfo" class="small"></div>
+          </div>
+
+          <label for="content">Full text / Article (optional)</label>
+          <textarea id="content" placeholder="Write the full article or notes..."></textarea>
+
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn" id="publish">Publish</button>
+            <button class="btn ghost" id="saveDraft">Save Draft</button>
+          </div>
+
+          <p class="small" style="margin-top:8px">Posts will be sent to the server for moderation and published if the account is verified.</p>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <h3>Your Recent Posts</h3>
+          <div id="posts" class="posts">
+            <!-- posts injected by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Chat / Conversations -->
+      <aside>
+        <div class="card">
+          <h3>Conversations</h3>
+          <div style="display:flex; gap:12px">
+            <div style="flex:1">
+              <div id="convList" class="chat-list">
+                <!-- conversation list injected -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <h3>Chat Window</h3>
+          <div id="chatWindow" class="chat-window" aria-live="polite">
+            <div id="messages" class="messages"></div>
+            <div class="chat-input">
+              <input id="messageInput" placeholder="Type message to patient..." />
+              <button class="btn" id="sendMsg">Send</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>Dashboard demo — connect to your backend to persist posts and enable sockets for real chat.</footer>
+
+  <script>
+    /* =====================
+       Frontend dashboard behavior
+       - posts are POSTed to /api/education/posts (multipart for files)
+       - load user's posts from GET /api/education/posts?authorId={id}
+       - conversations from GET /api/conversations
+       - uses WebSocket (socket.io) at /socket for live chat
+       ===================== */
+
+    // Small helper
+    function el(id){ return document.getElementById(id); }
+
+    // File handling
+    const fileInput = el('fileInput');
+    const fileInfo = el('fileInfo');
+    let selectedFile = null;
+    fileInput.addEventListener('change', e=>{
+      selectedFile = e.target.files[0];
+      if(selectedFile) fileInfo.textContent = `${selectedFile.name} — ${Math.round(selectedFile.size/1024/1024)} MB`;
+      else fileInfo.textContent = '';
+    });
+
+    // Publish post
+    el('publish').addEventListener('click', async ()=>{
+      const title = el('title').value.trim();
+      const summary = el('summary').value.trim();
+      const role = el('role').value;
+      const yt = el('yt').value.trim();
+      const content = el('content').value.trim();
+
+      if(!title) return alert('Please enter a title');
+
+      // Build form data for file upload
+      const fd = new FormData();
+      fd.append('title', title);
+      fd.append('summary', summary);
+      fd.append('role', role);
+      fd.append('youtubeUrl', yt);
+      fd.append('content', content);
+      if(selectedFile) fd.append('media', selectedFile);
+
+      // POST to server (replace with your API endpoint)
+      try{
+        const res = await fetch('/api/education/posts', { method:'POST', body: fd });
+        if(!res.ok) throw new Error('Failed');
+        const data = await res.json();
+        alert('Post submitted — will appear after moderation');
+        loadMyPosts();
+        // reset
+        el('title').value=''; el('summary').value=''; el('yt').value=''; el('content').value=''; fileInput.value=''; fileInfo.textContent=''; selectedFile=null;
+      }catch(err){ console.error(err); alert('Failed to submit post — check console for errors'); }
+    });
+
+    // Load user's posts (replace author filter param if available)
+    async function loadMyPosts(){
+      try{
+        const res = await fetch('/api/education/posts?mine=true');
+        const json = await res.json();
+        const posts = json.posts || [];
+        const container = el('posts');
+        container.innerHTML = '';
+        posts.forEach(p=>{
+          const div = document.createElement('div');
+          div.className = 'post card';
+          div.innerHTML = `\n            <img class=\"thumb\" src=\"${p.thumbnail || p.img || 'https://images.unsplash.com/photo-1526256262350-7da7584cf5eb?q=80&w=800'}\" alt=\"${p.title}\" />\n            <div class=\"meta\">\n              <strong>${escapeHtml(p.title)}</strong>\n              <div class=\"small\">${escapeHtml(p.summary)}</div>\n              <div style=\"margin-top:6px; display:flex; gap:8px\">\n                <button class=\"btn\" onclick=\"editPost('${p._id}')\">Edit</button>\n                <button class=\"btn ghost\" onclick=\"deletePost('${p._id}')\">Delete</button>\n              </div>\n            </div>\n          `;
+          container.appendChild(div);
+        });
+      }catch(e){ console.error('loadMyPosts', e); }
+    }
+    loadMyPosts();
+
+    // Edit / Delete placeholders
+    window.editPost = async function(id){ alert('Edit post ' + id + ' — implement UI to load post into composer'); }
+    window.deletePost = async function(id){ if(!confirm('Delete post?')) return; try{ await fetch('/api/education/posts/' + id, { method:'DELETE' }); alert('Deleted'); loadMyPosts(); }catch(e){ alert('Failed to delete'); } }
+
+    // ==========================
+    // CHAT (socket.io client)
+    // ==========================
+    // This is a minimal client assuming server uses socket.io and namespaces/events below.
+    // In production add authentication (JWT) and secure sockets.
+
+    // load conversations
+    async function loadConversations(){
+      try{
+        const res = await fetch('/api/conversations');
+        const json = await res.json();
+        const list = json.conversations || [];
+        const convList = el('convList');
+        convList.innerHTML = '';
+        list.forEach(c=>{
+          const d = document.createElement('div');
+          d.className = 'conv';
+          d.textContent = c.patientName + ' — ' + (c.lastMessage || '-');
+          d.onclick = ()=> openConversation(c._id);
+          convList.appendChild(d);
+        });
+      }catch(e){ console.error('loadConversations', e); }
+    }
+    loadConversations();
+
+    // chat socket connection
+    let socket = null;
+    let currentConvId = null;
+
+    async function openConversation(convId){
+      currentConvId = convId;
+      // join room via socket
+      if(!socket){
+        // create socket connection (requires socket.io client lib on server and client)
+        // we use the browser native WebSocket as a fallback demonstration
+        try{
+          socket = new WebSocket((location.protocol==='https:'? 'wss://' : 'ws://') + location.host + '/ws');
+          socket.addEventListener('open', ()=> console.log('ws open'));
+          socket.addEventListener('message', e=>{
+            // messages should be JSON { convId, from, text, ts }
+            try{ const msg = JSON.parse(e.data); if(msg.convId === currentConvId) appendMessage(msg); }
+            catch(err){ console.error('parse msg', err); }
+          });
+        }catch(err){ console.error('ws failed', err); alert('Real-time chat requires server WebSocket support'); }
+      }
+
+      // load conversation history
+      try{
+        const res = await fetch('/api/conversations/' + convId + '/messages');
+        const json = await res.json();
+        const msgs = json.messages || [];
+        const messagesEl = el('messages');
+        messagesEl.innerHTML = '';
+        msgs.forEach(m => appendMessage(m));
+      }catch(e){ console.error('load messages', e); }
+    }
+
+    function appendMessage(m){
+      const elMsg = document.createElement('div');
+      elMsg.className = 'msg ' + (m.from === 'me' ? 'me' : 'them');
+      elMsg.textContent = m.text;
+      elMsg.title = new Date(m.ts||Date.now()).toLocaleString();
+      el('messages').appendChild(elMsg);
+      el('messages').scrollTop = el('messages').scrollHeight;
+    }
+
+    // send message
+    el('sendMsg').addEventListener('click', ()=> sendMessage());
+    el('messageInput').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') sendMessage(); });
+
+    function sendMessage(){
+      const text = el('messageInput').value.trim(); if(!text || !currentConvId) return;
+      const payload = { convId: currentConvId, from: 'me', text, ts: Date.now() };
+      // send over websocket if available
+      if(socket && socket.readyState === WebSocket.OPEN){ socket.send(JSON.stringify(payload)); }
+      // also POST to server to persist
+      fetch('/api/conversations/' + currentConvId + '/messages', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) }).catch(e=>console.error(e));
+      appendMessage(payload);
+      el('messageInput').value = '';
+    }
+
+    // simple escape helper
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // logout placeholder
+    el('logoutBtn').addEventListener('click', ()=> alert('Logout flow — clear auth token and redirect to login'));
+
+    /* ==========================
+       Backend API suggestions
+       ==========================
+
+       POST /api/education/posts  (multipart/form-data)
+         - headers: Authorization: Bearer <token>
+         - body: title, summary, role, content, youtubeUrl (optional), media (file)
+         - server: verify user role (doctor/vet), store media (S3/Cloudinary), create Post record with status: pending or published
+
+       GET /api/education/posts?mine=true
+         - returns posts authored by current doctor/vet (for dashboard)
+
+       DELETE /api/education/posts/:id
+         - delete post (admin or author)
+
+       Conversations & messages:
+       GET /api/conversations
+       GET /api/conversations/:id/messages
+       POST /api/conversations/:id/messages  (message object)
+
+       WebSocket endpoint
+       - path: /ws  (or use socket.io namespace)
+       - messages are JSON { convId, from, text, ts }
+
+       Authentication
+       - Use JWT with middleware to protect routes; only verified roles publish
+
+       Example DB schemas (MongoDB)
+       Post: { title, summary, content, role, authorId, mediaUrl, thumbnail, youtubeUrl, status, createdAt }
+       Conversation: { participants: [ userId, doctorId ], lastMessage, updatedAt }
+       Message: { convId, from, text, ts }
+    */
+  </script>
+</body>
+</html>
