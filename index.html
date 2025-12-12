@@ -1,200 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>First Aid Search</title>
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    padding: 20px;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health & Vet Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
 
-h1 { text-align: center; }
-
-#searchBox {
-    width: 100%;
-    padding: 12px;
-    font-size: 18px;
-    border: 2px solid #4a74ff;
-    border-radius: 6px;
-    outline: none;
-    margin-bottom: 5px;
-}
-
-#suggestions {
-    background: white;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    max-height: 200px;
-    overflow-y: auto;
-    display: none;
-    position: absolute;
-    width: calc(100% - 40px);
-    z-index: 100;
-}
-
-.suggestion {
-    padding: 10px;
-    cursor: pointer;
-}
-
-.suggestion:hover {
-    background: #eef3ff;
-}
-
-#popup {
-    display: none;
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(4px);
-    justify-content: center;
-    align-items: center;
-    z-index: 999;
-}
-
-#popupContent {
-    background: white;
-    width: 90%;
-    max-width: 500px;
-    padding: 20px;
-    border-radius: 10px;
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {opacity: 0; transform: scale(0.95);}
-    to {opacity: 1; transform: scale(1);}
-}
-
-#closeBtn {
-    background: #4a74ff;
-    color: white;
-    padding: 8px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    float: right;
-}
-.Coreli { margin-bottom: 6px; }
 </style>
 </head>
-<body>
 
-<h1>First Aid Search</h1>
-<input type="text" id="searchBox" placeholder="Type a keyword like burn, bleed, CPR...">
+<body>
+  <header>
+    <div class="logo" id="webName">{Webname}</div>
+    <nav>
+        <a href="#">Home</a>
+      <a href="firstAid.html">First Aid</a>
+      <a href="#">Veterinary</a>
+      <a href="#">Education</a>
+      <a href="#">Marketplace</a>
+      <a id="getAcct" class="getAcct">Get Account</a>
+
+    </nav>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  </header>
+  <!-- PARALLAX HERO BANNER -->
+  <section class="parallax-hero" > 
+    <h1 class="h1" id="Jaf">{Web Name}</h1>
+</section>
+
+  <div class="mobile-nav" id="mobileMenu">
+    <a href="#">Home</a>
+    <a href="firstAid.html">First Aid</a>
+    <a href="#">Veterinary</a>
+    <a href="#">Education</a>
+    <a href="#">Marketplace</a>
+      <a id="getAcct" >Get Account</a>
+
+</div>
+
+  <section class="hero">
+    <h1>Your Smart Health & Veterinary Companion</h1>
+    <p>Get first aid help, buy products, and learn from professionals.</p>
+    <a class="btn" href="#">Get First Aid Help</a>
+    <a class="btn" href="#">Ask in Chat</a>
+  </section>
+
+  <!-- HEALTH ANIMATION SECTION -->
+  <section class="animations" style="padding:20px; text-align:center;">
+   
+<input type="text" id="searchBox" placeholder="Search for quick help..........">
 <div id="suggestions"></div>
 
 <div id="popup">
     <div id="popupContent">
-        <button id="closeBtn">Close</button>
+        <button id="closeBtn" >Close</button>
         <h2 id="popupTitle"></h2>
         <ul id="popupText"></ul>
     </div>
 </div>
+</div>
 
-<script>
-const firstAidData = [
-{
-"title": "Scorpion Bite",
-"content": `
-<li class="Coreli">Clean the sting area with soap and water.
-<li class="Coreli">Apply a cold compress (10 minutes on, 10 minutes off).
-<li class="Coreli">Keep the affected limb still and lower than heart level.
-<li class="Coreli">Take pain relievers like ibuprofen or acetaminophen if needed.
-<li class="Coreli">Seek Emergency Help If:
-<li class="Coreli">There is difficulty breathing.
-<li class="Coreli">Severe swelling occurs.
-<li class="Coreli">Muscle twitching, drooling, or vomiting happens.
-<li class="Coreli">A child under 5 years old is stung.
-<li class="Coreli">Some scorpions (like the Arizona bark scorpion) can be dangerous, so monitor closely.`
-},
-{
-"title": "Cuts and Scrapes",
-"content": `<li class="Coreli">Wash your hands.
-<li class="Coreli">Rinse the wound under clean running water.
-<li class="Coreli">Remove dirt/debris with clean tweezers.
-<li class="Coreli">Apply mild soap around (not inside) the wound.
-<li class="Coreli">Pat dry and apply an antibiotic ointment.
-<li class="Coreli">Cover with a sterile bandage.
-<li class="Coreli">Change bandage daily.
-<li class="Coreli">Seek help if the wound is deep, very dirty, or won't stop bleeding.`
-},
-{
-"title": "Bleeding",
-"content": `<li class="Coreli">Apply direct pressure with a clean cloth.
-<li class="Coreli">Keep pressure until bleeding stops.
-<li class="Coreli">Elevate the injured area.
-<li class="Coreli">Bandage firmly but not too tight.
-<li class="Coreli">Seek emergency help if blood spurts or won’t stop after 10–15 minutes.`
-},
-{
-"title": "Burns",
-"content": `Minor Burns:
-<li class="Coreli">Cool under running water 10–20 minutes.
-<li class="Coreli">Do NOT use ice, butter, or oils.
-<li class="Coreli">Cover with a sterile non-adhesive bandage.
-Severe Burns:
-<li class="Coreli">Call emergency services.
-<li class="Coreli">Do NOT remove stuck clothing.
-<li class="Coreli">Cover with a clean dry cloth.
-<li class="Coreli">Do NOT pop blisters.`
-}
-// Add other items similarly...
-];
+</div>
+   <h2 style="margin-bottom:15px;">Health & Veterinary Care</h2>
 
-// ================= Autocomplete & Popup ===================
-const searchBox = document.getElementById("searchBox");
-const suggestionsBox = document.getElementById("suggestions");
-const popup = document.getElementById("popup");
-const popupTitle = document.getElementById("popupTitle");
-const popupText = document.getElementById("popupText");
-const closeBtn = document.getElementById("closeBtn");
+    <div class="container1">
+        
+      <!-- Doctor Treating Patient Animation -->
+      <div class="cont">
+        <h3>Doctor </h3>
+        <img class="vert" src="/asset/DR (2).jpg" alt="">
+        <button id="quickConact"><a href="https://wa.link/4uzeef">Contact Doctor</a></button>
 
-searchBox.addEventListener("input", function() {
-    const keyword = this.value.toLowerCase().trim();
-    if(!keyword) { suggestionsBox.style.display="none"; return; }
 
-    const matches = firstAidData.filter(item =>
-        item.title.toLowerCase().includes(keyword) ||
-        item.content.toLowerCase().includes(keyword)
-    );
+    </div>
 
-    suggestionsBox.innerHTML = "";
-    if(matches.length>0){
-        suggestionsBox.style.display="block";
-        matches.forEach(item=>{
-            const div = document.createElement("div");
-            div.className="suggestion";
-            div.innerText = item.title;
-            div.onclick = () => showPopup(item);
-            suggestionsBox.appendChild(div);
-        });
-    } else { suggestionsBox.style.display="none"; }
-});
+      <!-- Vet Treating Cow Animation -->
+      <div class="cont">
+        <h3>Veterinarian </h3>
+        <img class="vert" src="/asset/Vert (1).jpeg" alt="Vet treating "  />
+        <button id="quickConact"><a href="https://wa.link/eynmq0">Contact Veterinarian</a></button>
+      </div>
+    </div>
+    <div class="container1">
+        
+      <!-- Doctor Treating Patient Animation -->
+      <div class="cont">
+        <h3>Doctor </h3>
+        <img src="/asset/DR (3).jpg" class="vert" alt="">
+        <button id="quickConact"><a href="https://wa.link/4uzeef">Contact Doctor</a></button>
 
-searchBox.addEventListener("keydown", function(e){
-    if(e.key==="Enter"){
-        const keyword = this.value.toLowerCase().trim();
-        const match = firstAidData.find(item =>
-            item.title.toLowerCase().includes(keyword) ||
-            item.content.toLowerCase().includes(keyword)
-        );
-        if(match) showPopup(match);
-    }
-});
+    </div>
 
-function showPopup(item){
-    popupTitle.innerText = item.title;
-    popupText.innerHTML = item.content; // render HTML <li>
-    popup.style.display="flex";
-    suggestionsBox.style.display="none";
-}
+      <!-- Vet Treating Cow Animation -->
+      <div class="cont">
+        <h3>Veterinarian Treating Cow</h3>
+        <img class="vert" src="/asset/Vert (4).jpeg" alt="Vet treating ;" />
+        <button id="quickConact"><a href="https://wa.link/eynmq0">Contact Veterinarian</a></button>
+        
+      </div>
+    </div>
+    <div class="container1">
+        
+      <!-- Doctor Treating Patient Animation -->
+      <div class="cont">
+        <h3>Doctor </h3>
+        <img src="/asset/DR (4).jpg" class="vert" alt="">    
+        <button id="quickConact"><a href="https://wa.link/4uzeef">Contact Doctor</a></button>
 
-closeBtn.onclick = ()=> popup.style.display="none";
-</script>
+    </div>
+
+      <!-- Vet Treating Cow Animation -->
+      <div class="cont">
+        <h3>Veterinarian </h3>
+        <img class="vert" src="/asset/Vert (5).jpeg" alt="Vet treating ;" />
+        <button id="quickConact"><a href="https://wa.link/eynmq0">Contact Veterinarian</a></button>
+
+    </div>
+
+    </div>
+        <div class="container1">
+        
+      <!-- Doctor Treating Patient Animation -->
+      <div class="cont">
+        <h3>Doctor </h3>
+        <img src="/asset/DR (1).jpg" class="vert" alt="">    
+        <button id="quickConact"><a href="https://wa.link/4uzeef">Contact Doctor</a></button>
+    </div>
+
+      <!-- Vet Treating Cow Animation -->
+      <div class="cont">
+        <h3>Veterinarian </h3>
+
+        <img class="vert" src="/asset/Vert (2).jpeg" alt="Vet treating ;" />
+        <button id="quickConact"><a href="https://wa.link/eynmq0">Contact Veterinarian</a></button>
+
+    </div>
+    </div>
+
+  
+</section>
+  <section class="categories">
+    <div class="card">
+        <h3>Human First Aid</h3>
+        <div id="humanFirstAid">
+
+        </div>
+    </div>
+
+    <div class="card">
+      <h3>Veterinary First Aid</h3>
+        <h4>Common Pet First Aid Procedures:</h4>
+      <div id="AnimalFirstAid">
+    </div>
+    </div>
+    <div class="card">
+      <h3>Health Education</h3>
+      <p>Videos, articles, and tips from doctors and vets.</p>
+    </div>
+  </section>
+
+  <!-- ANIMATED MARKETPLACE CARDS -->
+  <section style="padding:20px;">
+    <h2 style="text-align:center; margin-bottom:10px;">Marketplace Products</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div style="background:white; padding:15px; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.15); transform:scale(1); transition:0.3s;">
+        <h4>Dr.Hashim</h4>
+        <img src="/asset/DR (6).jpg" style="width:100%; border-radius:8px;" />
+      </div>
+      <div style="background:white; padding:15px; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.15); transform:scale(1); transition:0.3s;">
+        <h4>Vert with cat</h4>
+        <video src="/asset/Vert (1).mp4" class="vert" >
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOATING CHAT ASSISTANT -->
+  <div id="chatAssist" style="position:fixed; bottom:20px; right:20px; background:#0b6efd; padding:15px; border-radius:50%; width:60px; height:60px; display:flex; justify-content:center; align-items:center; color:white; font-size:1.5rem; box-shadow:0 4px 10px rgba(0,0,0,0.3); cursor:pointer; animation:float 3s infinite ease-in-out;">💬</div>
+
+  <!-- LOADING ANIMATION -->
+  <div id="loader" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); justify-content:center; align-items:center; z-index:200;">
+    <img src="/asset/Vert (1).jpeg" style="width:120px;" />
+  </div>
+
+  <footer>
+    © 2025 Health & Vet Hub — All Rights Reserved
+    <!-- EXTRA ANIMATIONS SECTION -->
+  <section style="padding:20px; text-align:center;">
+    <h2>Online Hospital</h2>
+    <p>we give better precurement to our customer</p>
+
+
+  </footer>
+
+  <script src="main.js">
+    
+  </script>
 </body>
 </html>
